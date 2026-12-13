@@ -5,15 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "pnpm -C workers/api dev",
+    "dev:admin": "pnpm -C workers/admin dev",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
+    "deploy:api": "pnpm -C workers/api run deploy",
+    "deploy:admin": "pnpm -C workers/admin run deploy",
     "test:unit": "vitest",
     "build-only": "vite build",
-    "type-check": "vue-tsc --build",
+    "type-check": "run-s types:workers type-check:tsc",
+    "type-check:tsc": "vue-tsc --build",
+    "types:workers": "pnpm -C workers/api types && pnpm -C workers/admin types",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "oxfmt src/"
+    "format": "oxfmt src/ workers/"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

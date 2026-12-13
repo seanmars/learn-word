@@ -37,3 +37,9 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Cloudflare Workers
+.cloudflare
+workers/.state
+workers/**/.env*
+workers/**/.dev.vars*

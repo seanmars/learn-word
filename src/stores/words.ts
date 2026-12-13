@@ -29,6 +29,12 @@ export interface WordGroup {
   items: GroupItem[]
 }
 
+/** 同步到雲端的內容. selected 和 expanded 是 UI 狀態, 每個裝置各自保存. */
+export type SyncedGroup = Pick<WordGroup, 'id' | 'name' | 'items'>
+
+export const toSyncedGroups = (groups: WordGroup[]): SyncedGroup[] =>
+  groups.map(({ id, name, items }) => ({ id, name, items }))
+
 const loadGroups = (): WordGroup[] => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -98,6 +104,16 @@ export const useWordsStore = defineStore('words', () => {
 
   const moveGroup = (from: number, to: number) => moveInArray(groups.value, from, to)
 
+  /** 用雲端的內容取代全部 group. 已經存在的 group 保留本機的 UI 狀態. */
+  const replaceGroups = (synced: SyncedGroup[]) => {
+    const local = new Map(groups.value.map((group) => [group.id, group]))
+    groups.value = synced.map((group) => ({
+      ...group,
+      selected: local.get(group.id)?.selected ?? true,
+      expanded: local.get(group.id)?.expanded ?? true,
+    }))
+  }
+
   /* ---------- Item: 單字與分隔線 ---------- */
 
   const hasWord = (groupId: string, text: string, exceptId?: string) =>
@@ -165,6 +181,7 @@ export const useWordsStore = defineStore('words', () => {
     toggleGroup,
     removeGroup,
     moveGroup,
+    replaceGroups,
     hasWord,
     addWord,
     addDivider,
