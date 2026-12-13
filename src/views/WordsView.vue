@@ -85,8 +85,6 @@
           </div>
         </li>
       </ul>
-
-      <SyncPanel class="mt-3" />
     </section>
 
     <!-- 單字: 只顯示有勾選的 group -->
@@ -150,7 +148,6 @@ import { useDragReorder } from '@/composables/useDragReorder'
 import { useConfirmDelete } from '@/composables/useConfirmDelete'
 import DragHandle from '@/components/DragHandleComponent.vue'
 import WordList from '@/components/WordListComponent.vue'
-import SyncPanel from '@/components/SyncPanelComponent.vue'
 
 const store = useWordsStore()
 const groupDrag = useDragReorder((from, to) => store.moveGroup(from, to))

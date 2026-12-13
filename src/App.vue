@@ -1,15 +1,54 @@
 <script setup lang="ts">
+import { computed, useTemplateRef } from 'vue'
 import { RouterView } from 'vue-router'
+import { useSyncStore } from '@/stores/sync'
+import SettingsModal from '@/components/SettingsModalComponent.vue'
+
+const sync = useSyncStore()
+const settings = useTemplateRef('settings')
+
+// 同步需要使用者處理時, 在齒輪按鈕上顯示提示點.
+const needsAttention = computed(() => sync.status === 'conflict' || sync.status === 'error')
 </script>
 
 <template>
   <div class="flex min-h-screen flex-col">
     <header class="mat bg-mat px-5 py-6 md:px-10 md:py-8">
-      <div class="mx-auto max-w-6xl">
-        <h1 class="text-[1.75rem] leading-tight font-semibold tracking-tight text-paper">
-          英文單字練習
-        </h1>
-        <p class="mt-1.5 text-mat-text">分組整理英文單字, 自動翻譯成中文, 點一下就能聽發音.</p>
+      <div class="mx-auto flex max-w-6xl items-start justify-between gap-4">
+        <div>
+          <h1 class="text-[1.75rem] leading-tight font-semibold tracking-tight text-paper">
+            英文單字練習
+          </h1>
+          <p class="mt-1.5 text-mat-text">分組整理英文單字, 自動翻譯成中文, 點一下就能聽發音.</p>
+        </div>
+
+        <button
+          type="button"
+          class="relative shrink-0 cursor-pointer rounded-md p-2 text-mat-text transition-colors hover:bg-white/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper"
+          :aria-label="needsAttention ? '設定 (同步需要處理)' : '設定'"
+          @click="settings?.open()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span
+            v-if="needsAttention"
+            class="absolute top-1 right-1 size-2.5 rounded-full bg-mark ring-2 ring-mat"
+            aria-hidden="true"
+          />
+        </button>
       </div>
     </header>
 
@@ -18,6 +57,8 @@ import { RouterView } from 'vue-router'
         <RouterView />
       </div>
     </main>
+
+    <SettingsModal ref="settings" />
   </div>
 </template>
 
