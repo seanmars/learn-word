@@ -157,6 +157,40 @@ describe('sync store', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('sends the known version and keeps local data when the cloud is unchanged', async () => {
+    fetchMock.mockResolvedValueOnce(respond({ version: 1, data: [fruit] }))
+    const words = useWordsStore()
+    const sync = useSyncStore()
+    await sync.connect('lw_key')
+    // 第一次連線時沒有已知的 version.
+    expect(fetchMock.mock.calls[0]![0]).not.toContain('knownVersion')
+
+    fetchMock.mockResolvedValueOnce(respond({ version: 1, unchanged: true }))
+    await sync.pull()
+
+    expect(fetchMock.mock.calls[1]![0]).toContain('?knownVersion=1')
+    expect(sync.status).toBe('synced')
+    expect(words.groups.map((group) => group.name)).toEqual(['Fruit'])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('writes local changes when the cloud is unchanged', async () => {
+    fetchMock.mockResolvedValueOnce(respond({ version: 1, data: [fruit] }))
+    const words = useWordsStore()
+    const sync = useSyncStore()
+    await sync.connect('lw_key')
+    words.renameGroup('g1', 'Fruits')
+    await nextTick()
+
+    fetchMock
+      .mockResolvedValueOnce(respond({ version: 1, unchanged: true }))
+      .mockResolvedValueOnce(respond({ version: 2 }))
+    await sync.pull()
+
+    expect(lastRequest().body).toEqual({ data: [{ ...fruit, name: 'Fruits' }], baseVersion: 1 })
+    expect(sync.status).toBe('synced')
+  })
+
   it('shows an error for a wrong key and keeps local data', async () => {
     const words = useWordsStore()
     words.addGroup('Local')

@@ -24,6 +24,12 @@ interface RemoteWords {
   data: SyncedGroup[] | null
 }
 
+/** 雲端的 version 和前端送出的 knownVersion 相同時的回應. 不包含 data. */
+interface RemoteUnchanged {
+  version: number
+  unchanged: true
+}
+
 export type SyncStatus = 'off' | 'syncing' | 'synced' | 'conflict' | 'error'
 
 const loadState = (): SyncState | null => {
@@ -67,14 +73,14 @@ export const useSyncStore = defineStore('sync', () => {
   }
 
   /** 送出 request. 失敗時設定錯誤狀態並回傳 undefined. */
-  const request = async (init?: RequestInit): Promise<Response | undefined> => {
+  const request = async (init?: RequestInit, query = ''): Promise<Response | undefined> => {
     if (!state.value) {
       return undefined
     }
     status.value = 'syncing'
     errorMessage.value = ''
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(API_URL + query, {
         ...init,
         headers: { Authorization: `Bearer ${state.value.key}` },
       })
@@ -140,11 +146,23 @@ export const useSyncStore = defineStore('sync', () => {
 
   /** 讀取雲端的內容, 然後決定使用哪一份. */
   const pull = async () => {
-    const response = await request()
+    // 送出已經同步過的 version. 雲端沒有新的修改時, 不需要下載全部的單字.
+    const known = state.value?.version
+    const response = await request(undefined, known == null ? '' : `?knownVersion=${known}`)
     if (!response || !state.value) {
       return
     }
-    const remote = (await response.json()) as RemoteWords
+    const remote = (await response.json()) as RemoteWords | RemoteUnchanged
+    if ('unchanged' in remote) {
+      if (state.value.dirty) {
+        await push(remote.version)
+      } else {
+        // 本機沒有修改, 所以本機的內容和雲端相同.
+        syncedContent = content.value
+        status.value = 'synced'
+      }
+      return
+    }
     const remoteContent = JSON.stringify(remote.data ?? [])
     const { version, dirty } = state.value
     const neverSynced = version === null

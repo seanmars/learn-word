@@ -25,6 +25,16 @@ const readBearerKey = (request: Request) => {
   return match?.[1]
 }
 
+const WRONG_KEY = { error: 'space key 不正確' }
+
+/** 驗證 key 並取得 version. 不讀取 data, 因為 data 可能接近 1 MB. */
+const findVersion = async (env: Env, keyHash: string) => {
+  const row = await env.DB.prepare('SELECT version FROM spaces WHERE key_hash = ?')
+    .bind(keyHash)
+    .first<{ version: number }>()
+  return row?.version
+}
+
 const findSpace = (env: Env, keyHash: string) =>
   env.DB.prepare('SELECT data, version FROM spaces WHERE key_hash = ?')
     .bind(keyHash)
@@ -35,7 +45,21 @@ const toBody = (row: SpaceRow) => ({
   data: row.data ? (JSON.parse(row.data) as unknown) : null,
 })
 
-const putWords = async (request: Request, env: Env, keyHash: string, current: SpaceRow) => {
+/** knownVersion 是前端已經有的 version. 雲端沒有新的修改時, 不回傳 data. */
+const getWords = async (
+  env: Env,
+  keyHash: string,
+  version: number,
+  knownVersion: string | null,
+) => {
+  if (knownVersion === String(version)) {
+    return respond({ version, unchanged: true })
+  }
+  const space = await findSpace(env, keyHash)
+  return space ? respond(toBody(space)) : respond(WRONG_KEY, 401)
+}
+
+const putWords = async (request: Request, env: Env, keyHash: string) => {
   const body = (await readJson(request, MAX_BODY_BYTES)) as
     | { data?: unknown; baseVersion?: unknown }
     | undefined
@@ -57,37 +81,42 @@ const putWords = async (request: Request, env: Env, keyHash: string, current: Sp
     return respond({ version: updated.version })
   }
 
-  const latest = (await findSpace(env, keyHash)) ?? current
-  return respond({ error: '雲端有較新的資料', ...toBody(latest) }, 409)
+  const latest = await findSpace(env, keyHash)
+  return latest
+    ? respond({ error: '雲端有較新的資料', ...toBody(latest) }, 409)
+    : respond(WRONG_KEY, 401)
 }
 
-const handleWords = async (request: Request, env: Env): Promise<Response> => {
+const handleWords = async (request: Request, env: Env, url: URL): Promise<Response> => {
   const key = readBearerKey(request)
   if (!key) {
     return respond({ error: '需要 space key' }, 401)
   }
   const keyHash = await hashKey(key)
-  const space = await findSpace(env, keyHash)
-  if (!space) {
-    return respond({ error: 'space key 不正確' }, 401)
+  const version = await findVersion(env, keyHash)
+  if (version === undefined) {
+    return respond(WRONG_KEY, 401)
   }
 
-  if (request.method === 'GET') return respond(toBody(space))
-  if (request.method === 'PUT') return putWords(request, env, keyHash, space)
+  if (request.method === 'GET') {
+    return getWords(env, keyHash, version, url.searchParams.get('knownVersion'))
+  }
+  if (request.method === 'PUT') return putWords(request, env, keyHash)
   return respond({ error: 'Method not allowed' }, 405)
 }
 
 export default {
   // 回傳型別必須明確標註: Env 的型別由 cloudflare.config.ts 推導, 而 config 又 import 這個檔案.
   async fetch(request, env): Promise<Response> {
-    if (new URL(request.url).pathname !== '/api/words') {
+    const url = new URL(request.url)
+    if (url.pathname !== '/api/words') {
       return respond({ error: 'Not found' }, 404)
     }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS })
     }
     try {
-      return await handleWords(request, env)
+      return await handleWords(request, env, url)
     } catch (err) {
       console.error(err)
       return respond({ error: 'Internal error' }, 500)
