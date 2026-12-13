@@ -38,6 +38,9 @@ jobs:
       # 網站的網址是 https://<user>.github.io/learn-word/, 所以 base 是 repo 的名稱.
       - run: pnpm build-only --base=/learn-word/
 
+      # GitHub Pages 沒有 SPA fallback. 直接開啟或重新整理 /exam 時, 用 404.html 載入 app.
+      - run: cp dist/index.html dist/404.html
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5

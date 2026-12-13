@@ -9,6 +9,11 @@ const router = createRouter({
       path: '/',
       component: WordsView,
     },
+    {
+      name: 'exam',
+      path: '/exam',
+      component: () => import('@/views/ExamView.vue'),
+    },
   ],
 })
 

@@ -2,7 +2,32 @@
   <div class="grid gap-8 lg:grid-cols-[1fr_18rem] lg:items-start">
     <!-- Group 清單: 大螢幕在右邊, 小螢幕在上面 -->
     <section aria-labelledby="group-heading" class="flex flex-col gap-3 lg:order-2">
-      <h2 id="group-heading" class="font-semibold">Group</h2>
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="group-heading" class="font-semibold">Group</h2>
+        <RouterLink
+          :to="{ name: 'exam' }"
+          class="btn gap-1.5 bg-err px-3 py-1 text-sm text-white hover:brightness-90"
+        >
+          <!-- 鉛筆在線上書寫: 代表聽寫考試 -->
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M13 21h8" />
+            <path d="m15 5 4 4" />
+            <path
+              d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+            />
+          </svg>
+          考試模式
+        </RouterLink>
+      </div>
 
       <form class="flex gap-2" @submit.prevent="handleAddGroup">
         <input
@@ -142,6 +167,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { countWords, useWordsStore, type WordGroup } from '@/stores/words'
 import { isSpeechSupported } from '@/utils/speech'
 import { useDragReorder } from '@/composables/useDragReorder'
