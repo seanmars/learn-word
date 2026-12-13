@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { RouterView } from 'vue-router'
 import { useSyncStore } from '@/stores/sync'
 import SettingsModal from '@/components/SettingsModalComponent.vue'
@@ -9,11 +9,29 @@ const settings = useTemplateRef('settings')
 
 // 同步需要使用者處理時, 在齒輪按鈕上顯示提示點.
 const needsAttention = computed(() => sync.status === 'conflict' || sync.status === 'error')
+
+// Header 固定在上方, 高度會隨著螢幕寬度改變.
+// 把高度寫到 --header-height, 其他區塊才能計算 header 下方剩餘的高度.
+const header = useTemplateRef('header')
+let headerObserver: ResizeObserver | undefined
+
+onMounted(() => {
+  const element = header.value
+  if (!element || !('ResizeObserver' in window)) {
+    return
+  }
+  headerObserver = new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--header-height', `${element.offsetHeight}px`)
+  })
+  headerObserver.observe(element)
+})
+
+onBeforeUnmount(() => headerObserver?.disconnect())
 </script>
 
 <template>
   <div class="flex min-h-screen flex-col">
-    <header class="mat bg-mat px-5 py-6 md:px-10 md:py-8">
+    <header ref="header" class="mat sticky top-0 z-10 bg-mat px-5 py-6 md:px-10 md:py-8">
       <div class="mx-auto flex max-w-6xl items-start justify-between gap-4">
         <div>
           <h1 class="text-[1.75rem] leading-tight font-semibold tracking-tight text-paper">
@@ -52,7 +70,8 @@ const needsAttention = computed(() => sync.status === 'conflict' || sync.status 
       </div>
     </header>
 
-    <main class="flex-1 px-5 pt-8 pb-16 md:px-10">
+    <!-- 大螢幕: 上方留 10px, 和 group 清單固定時的間距相同. -->
+    <main class="flex-1 px-5 pt-8 pb-16 md:px-10 lg:pt-2.5">
       <div class="mx-auto max-w-6xl">
         <RouterView />
       </div>

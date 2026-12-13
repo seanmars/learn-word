@@ -98,6 +98,15 @@ export const useWordsStore = defineStore('words', () => {
     }
   }
 
+  /** 一次展開或收合全部已勾選的 group. 沒有勾選的 group 不顯示, 所以保持原狀. */
+  const setSelectedExpanded = (expanded: boolean) => {
+    for (const group of groups.value) {
+      if (group.selected) {
+        group.expanded = expanded
+      }
+    }
+  }
+
   const removeGroup = (groupId: string) => {
     groups.value = groups.value.filter((group) => group.id !== groupId)
   }
@@ -179,6 +188,7 @@ export const useWordsStore = defineStore('words', () => {
     renameGroup,
     toggleSelected,
     toggleGroup,
+    setSelectedExpanded,
     removeGroup,
     moveGroup,
     replaceGroups,

@@ -50,6 +50,22 @@ describe('words store', () => {
     expect(store.groups[0]!.items.map((item) => item.id)).toEqual([apple.id])
   })
 
+  it('expands and collapses only the selected groups', () => {
+    const store = useWordsStore()
+    store.addGroup('Fruit')
+    store.addGroup('Animal')
+    const fruit = store.groups[0]!
+    const animal = store.groups[1]!
+    store.toggleSelected(animal.id)
+
+    store.setSelectedExpanded(false)
+    expect(fruit.expanded).toBe(false)
+    expect(animal.expanded).toBe(true)
+
+    store.setSelectedExpanded(true)
+    expect(fruit.expanded).toBe(true)
+  })
+
   it('saves changes to localStorage', async () => {
     const store = useWordsStore()
     store.addGroup('Fruit')
