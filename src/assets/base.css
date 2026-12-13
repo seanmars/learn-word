@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/*
+ * 設計 token: 綠色切割墊 (mat) + 紙 (paper) + 螢光筆黃 (mark).
+ * 黃色只用在 focus ring 與文字選取.
+ */
+@theme static {
+  --color-mat: #24382e;
+  --color-mat-deep: #192a21;
+  --color-mat-text: #c5d3c9;
+  --color-paper: #f6f8f5;
+  --color-paper-deep: #eaefeb;
+  --color-ink: #1c2420;
+  --color-mute: #5c6c62;
+  --color-line: #d3dcd5;
+  --color-line-strong: #aebcb3;
+  --color-mark: #f3d54e;
+  --color-err: #b93a2b;
+
+  --font-sans: 'IBM Plex Sans', 'Noto Sans TC', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-mark);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

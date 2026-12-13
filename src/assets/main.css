@@ -1,0 +1,112 @@
+@import './base.css';
+
+@layer components {
+  /* 表單欄位 */
+  .field {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-ink);
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
+  }
+
+  .field:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-mat);
+    box-shadow: 0 0 0 3px rgb(243 213 78 / 0.6);
+  }
+
+  /* 按鈕 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      transform 80ms;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--color-mat);
+    outline-offset: 2px;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    background: var(--color-mat);
+    color: var(--color-paper);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-mat-deep);
+  }
+
+  .btn-secondary {
+    border-color: var(--color-line);
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-line-strong);
+    background: var(--color-paper-deep);
+  }
+
+  /* 清單列上的次要操作, 例如 編輯, 刪除 */
+  .btn-text {
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    color: var(--color-mute);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+
+  .btn-text:hover:not(:disabled) {
+    background: var(--color-paper-deep);
+    color: var(--color-ink);
+  }
+
+  .btn-text:focus-visible {
+    outline: 2px solid var(--color-mat);
+    outline-offset: 2px;
+  }
+
+  .btn-text:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* 清單與單字區塊的外框 */
+  .panel {
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: #fff;
+  }
+}
