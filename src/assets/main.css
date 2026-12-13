@@ -149,6 +149,11 @@
   }
 
   /* 清單與單字區塊的外框 */
+  /* 考試模式的頁面: 最高是 header 下方剩餘的高度. 6rem 是 main 上下保留的間距. */
+  .fit-height {
+    max-height: calc(100dvh - var(--header-height, 0px) - 6rem);
+  }
+
   .panel {
     border: 1px solid var(--color-line);
     border-radius: 10px;

@@ -12,6 +12,11 @@ const router = createRouter({
     {
       name: 'exam',
       path: '/exam',
+      component: () => import('@/views/ExamSetupView.vue'),
+    },
+    {
+      name: 'exam-test',
+      path: '/exam/test',
       component: () => import('@/views/ExamView.vue'),
     },
   ],

@@ -6,8 +6,8 @@ import SettingsModal from '@/components/SettingsModalComponent.vue'
 
 const sync = useSyncStore()
 const route = useRoute()
-// 考試頁面有自己的 header 內容, 而且不顯示設定按鈕.
-const isExam = computed(() => route.name === 'exam')
+// 考試模式的頁面有自己的 header 內容, 而且不顯示設定按鈕.
+const isExam = computed(() => route.name === 'exam' || route.name === 'exam-test')
 const settings = useTemplateRef('settings')
 
 // 同步需要使用者處理時, 在齒輪按鈕上顯示提示點.
@@ -36,7 +36,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
   <div class="flex min-h-screen flex-col">
     <header ref="header" class="mat sticky top-0 z-10 bg-mat px-5 py-2.5 md:px-10">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">
-        <!-- 考試頁面: ExamView 用 Teleport 把標題, 說明和「回到單字」放到這裡. -->
+        <!-- 考試模式: ExamHeader 用 Teleport 把標題, 說明和返回的連結放到這裡. -->
         <div
           v-if="isExam"
           id="exam-header"
