@@ -117,25 +117,47 @@
         </div>
       </div>
     </dialog>
+
+    <!-- 離開考試的確認視窗. 按 Esc 關閉時會觸發 close, 等同取消. -->
+    <dialog
+      ref="leaveDialog"
+      aria-labelledby="leave-heading"
+      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[10px] border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-black/40"
+      @click.self="answerLeave(false)"
+      @close="answerLeave(false)"
+    >
+      <div class="flex flex-col gap-3 p-5">
+        <h3 id="leave-heading" class="text-lg font-semibold">確定要離開考試?</h3>
+        <p class="text-sm text-mute">還沒有交卷. 離開後, 已填寫的答案會消失.</p>
+        <div class="flex justify-end gap-2">
+          <!-- focus 預設在繼續考試, 誤按 Enter 或連點都不會離開. -->
+          <button type="button" class="btn btn-secondary" autofocus @click="answerLeave(false)">
+            繼續考試
+          </button>
+          <button type="button" class="btn btn-primary" @click="answerLeave(true)">離開</button>
+        </div>
+      </div>
+    </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import ExamHeader from '@/components/ExamHeaderComponent.vue'
 import { useWordsStore } from '@/stores/words'
 import { hasYahooAudio, isSpeechSupported, speak, speakByYahoo } from '@/utils/speech'
 import { buildQuestions, isCorrectAnswer, loadExamRange, type ExamQuestion } from '@/utils/exam'
 
 const store = useWordsStore()
+const router = useRouter()
+const revealDialog = useTemplateRef('revealDialog')
+const leaveDialog = useTemplateRef('leaveDialog')
 
 const headerLinks = [
   { to: 'exam', label: '重選範圍' },
   { to: 'words', label: '回到單字' },
 ]
-const router = useRouter()
-const revealDialog = useTemplateRef('revealDialog')
 
 /* ---------- 考試 ---------- */
 
@@ -197,4 +219,38 @@ const confirmReveal = () => {
   questions.value.forEach(checkAnswer)
   revealed.value = true
 }
+
+/* ---------- 離開考試 ---------- */
+
+// 交卷前離開, 已填寫的答案會消失. 交卷後沒有內容會消失, 所以不用確認.
+const isInProgress = () => questions.value.length > 0 && !revealed.value
+
+let resolveLeave: ((leave: boolean) => void) | undefined
+
+const answerLeave = (leave: boolean) => {
+  leaveDialog.value?.close()
+  resolveLeave?.(leave)
+  resolveLeave = undefined
+}
+
+// App 裡的連結和瀏覽器的上一頁: 開啟確認視窗, 等使用者回答後才決定是否離開.
+onBeforeRouteLeave(() => {
+  if (!isInProgress()) {
+    return true
+  }
+  leaveDialog.value?.showModal()
+  return new Promise<boolean>((resolve) => {
+    resolveLeave = resolve
+  })
+})
+
+// 重新整理和關閉分頁不經過 router. 這裡只能顯示瀏覽器內建的確認視窗.
+const onBeforeUnload = (event: BeforeUnloadEvent) => {
+  if (isInProgress()) {
+    event.preventDefault()
+  }
+}
+
+onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
 </script>
