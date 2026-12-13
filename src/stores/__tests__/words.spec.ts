@@ -2,19 +2,18 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { countWords, useVocabularyStore } from '../vocabulary'
+import { countWords, useWordsStore } from '../words'
 
-const STORAGE_KEY = 'learn-word:vocabulary:v1'
-const LEGACY_STORAGE_KEY = 'idwwt:vocabulary:v1'
+const STORAGE_KEY = 'learn-word:words:v1'
 
-describe('vocabulary store', () => {
+describe('words store', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
   })
 
   it('adds groups and rejects duplicate names without case sensitivity', () => {
-    const store = useVocabularyStore()
+    const store = useWordsStore()
     store.addGroup('Fruit')
 
     expect(store.groups).toHaveLength(1)
@@ -23,7 +22,7 @@ describe('vocabulary store', () => {
   })
 
   it('counts words but not dividers', () => {
-    const store = useVocabularyStore()
+    const store = useWordsStore()
     store.addGroup('Fruit')
     const group = store.groups[0]!
     store.addWord(group.id, 'apple')
@@ -36,7 +35,7 @@ describe('vocabulary store', () => {
   })
 
   it('updates, moves and removes items', () => {
-    const store = useVocabularyStore()
+    const store = useWordsStore()
     store.addGroup('Fruit')
     const group = store.groups[0]!
     const apple = store.addWord(group.id, 'apple')!
@@ -52,7 +51,7 @@ describe('vocabulary store', () => {
   })
 
   it('saves changes to localStorage', async () => {
-    const store = useVocabularyStore()
+    const store = useWordsStore()
     store.addGroup('Fruit')
     await nextTick()
 
@@ -61,33 +60,20 @@ describe('vocabulary store', () => {
     expect(saved[0].name).toBe('Fruit')
   })
 
-  it('loads data from the legacy key when there is no new data', () => {
-    localStorage.setItem(
-      LEGACY_STORAGE_KEY,
-      JSON.stringify([
-        { id: 'g1', name: 'Old', words: [{ id: 'w1', text: 'apple', translation: '' }] },
-      ]),
-    )
-
-    const store = useVocabularyStore()
-
-    expect(store.groups).toEqual([
+  it('loads saved data from localStorage', () => {
+    const saved = [
       {
         id: 'g1',
-        name: 'Old',
-        selected: true,
+        name: 'Fruit',
+        selected: false,
         expanded: true,
-        items: [{ id: 'w1', kind: 'word', text: 'apple', translation: '' }],
+        items: [{ id: 'w1', kind: 'word', text: 'apple', translation: 'n. 蘋果' }],
       },
-    ])
-  })
+    ]
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
 
-  it('prefers the new key over the legacy key', () => {
-    localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify([{ id: 'g1', name: 'Old' }]))
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'g2', name: 'New' }]))
+    const store = useWordsStore()
 
-    const store = useVocabularyStore()
-
-    expect(store.groups.map((group) => group.name)).toEqual(['New'])
+    expect(store.groups).toEqual(saved)
   })
 })

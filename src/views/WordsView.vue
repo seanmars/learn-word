@@ -129,7 +129,7 @@
           </button>
         </h2>
 
-        <VocabularyWordList
+        <WordList
           v-if="group.expanded"
           :id="`group-body-${group.id}`"
           :group="group"
@@ -142,14 +142,14 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { countWords, useVocabularyStore, type WordGroup } from '@/stores/vocabulary'
+import { countWords, useWordsStore, type WordGroup } from '@/stores/words'
 import { isSpeechSupported } from '@/utils/speech'
 import { useDragReorder } from '@/composables/useDragReorder'
 import { useConfirmDelete } from '@/composables/useConfirmDelete'
 import DragHandle from '@/components/DragHandleComponent.vue'
-import VocabularyWordList from '@/components/VocabularyWordListComponent.vue'
+import WordList from '@/components/WordListComponent.vue'
 
-const store = useVocabularyStore()
+const store = useWordsStore()
 const groupDrag = useDragReorder((from, to) => store.moveGroup(from, to))
 const { pendingDeleteId, confirmDelete } = useConfirmDelete()
 

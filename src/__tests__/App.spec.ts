@@ -10,7 +10,7 @@ describe('App', () => {
     localStorage.clear()
   })
 
-  it('renders the vocabulary view', async () => {
+  it('renders the words view', async () => {
     const wrapper = mount(App, { global: { plugins: [createPinia(), router] } })
     await router.isReady()
 

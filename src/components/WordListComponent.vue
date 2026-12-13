@@ -186,7 +186,7 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-import { useVocabularyStore, type Divider, type Word, type WordGroup } from '@/stores/vocabulary'
+import { useWordsStore, type Divider, type Word, type WordGroup } from '@/stores/words'
 import { translateToZhTW } from '@/utils/translate'
 import { hasYahooAudio, isSpeechSupported, speak, speakByYahoo } from '@/utils/speech'
 import { useDragReorder } from '@/composables/useDragReorder'
@@ -198,7 +198,7 @@ const props = defineProps<{ group: WordGroup }>()
 // 允許單字或片語: 英文字母開頭, 可包含空白, 連字號與撇號.
 const WORD_PATTERN = /^[A-Za-z][A-Za-z\s'-]*$/
 
-const store = useVocabularyStore()
+const store = useWordsStore()
 const drag = useDragReorder((from, to) => store.moveItem(props.group.id, from, to))
 const { pendingDeleteId, confirmDelete } = useConfirmDelete()
 
