@@ -118,12 +118,12 @@
               @move="drag.onKeyMove(index, $event, group.items.length, item.id)"
             />
             <div class="flex min-w-0 flex-1 flex-col">
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-2.5">
                 <span class="font-mono text-base font-semibold break-all">{{ item.text }}</span>
                 <button
                   v-if="isSpeechSupported"
                   type="button"
-                  class="rounded-md p-1 text-mute transition-colors hover:bg-paper-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-mat"
+                  class="btn-speak"
                   :aria-label="`用瀏覽器播放 ${item.text} 的發音`"
                   title="瀏覽器發音"
                   @click="speak(item.text)"
@@ -146,7 +146,7 @@
                 <button
                   v-if="hasYahooAudio(item.text)"
                   type="button"
-                  class="rounded-md px-1.5 py-0.5 text-xs font-medium text-mute transition-colors hover:bg-paper-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-mat"
+                  class="btn-speak text-xs font-medium"
                   :aria-label="`用 Yahoo 播放 ${item.text} 的發音`"
                   title="Yahoo 字典真人發音"
                   @click="speakByYahoo(item.text)"

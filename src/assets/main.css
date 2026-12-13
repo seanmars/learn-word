@@ -103,6 +103,51 @@
     opacity: 0.5;
   }
 
+  /* 發音按鈕: 觸控區至少 36px, 按下時有縮放與底色回饋 */
+  .btn-speak {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-mute);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    /* 放開後慢慢恢復, 輕點一下也看得到特效 */
+    transition:
+      background-color 300ms,
+      border-color 300ms,
+      color 300ms,
+      transform 300ms;
+  }
+
+  @media (hover: hover) {
+    .btn-speak:hover {
+      border-color: var(--color-line-strong);
+      background: var(--color-paper-deep);
+      color: var(--color-ink);
+    }
+  }
+
+  /* 按下時立即套用, 不等 transition */
+  .btn-speak:active {
+    border-color: var(--color-mat);
+    background: var(--color-line);
+    color: var(--color-ink);
+    transform: scale(0.88);
+    transition-duration: 0s;
+  }
+
+  .btn-speak:focus-visible {
+    outline: 2px solid var(--color-mat);
+    outline-offset: 2px;
+  }
+
   /* 清單與單字區塊的外框 */
   .panel {
     border: 1px solid var(--color-line);
