@@ -56,24 +56,32 @@ describe('ExamView', () => {
 
   const mountExam = () => {
     const { pinia } = setupStore()
-    return mount(ExamView, { global: { plugins: [pinia, router] } })
+    // Header 在 App 裡. 單獨測試 ExamView 時, 把 Teleport 的內容留在原地.
+    return mount(ExamView, { global: { plugins: [pinia, router], stubs: { teleport: true } } })
   }
 
-  it('disables groups without words and starts with the selected groups', async () => {
+  /** 勾選第一個 group (Fruit), 然後開始考試. */
+  const startExam = async (wrapper: ReturnType<typeof mountExam>) => {
+    await wrapper.find('input[type="checkbox"]').setValue(true)
+    await wrapper.find('form').trigger('submit')
+  }
+
+  it('starts with no group picked and disables groups without words', async () => {
     const wrapper = mountExam()
     const checkboxes = wrapper.findAll<HTMLInputElement>('input[type="checkbox"]')
 
     expect(checkboxes).toHaveLength(2)
-    expect(checkboxes[0]!.element.checked).toBe(true)
+    expect(checkboxes[0]!.element.checked).toBe(false)
+    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeDefined()
     expect(checkboxes[1]!.element.disabled).toBe(true)
 
-    await wrapper.find('form').trigger('submit')
+    await startExam(wrapper)
     expect(wrapper.findAll('input[type="text"]')).toHaveLength(2)
   })
 
   it('shows only right or wrong when it checks an answer', async () => {
     const wrapper = mountExam()
-    await wrapper.find('form').trigger('submit')
+    await startExam(wrapper)
 
     // 題目的順序是隨機的: 兩題都填 apple, 一定是一題對, 一題錯.
     for (const input of wrapper.findAll('input[type="text"]')) {
@@ -91,7 +99,7 @@ describe('ExamView', () => {
 
   it('clears the result when the answer changes', async () => {
     const wrapper = mountExam()
-    await wrapper.find('form').trigger('submit')
+    await startExam(wrapper)
 
     const input = wrapper.find('input[type="text"]')
     await input.setValue('wrong')
@@ -104,7 +112,7 @@ describe('ExamView', () => {
 
   it('shows the answers only after the confirm dialog is accepted', async () => {
     const wrapper = mountExam()
-    await wrapper.find('form').trigger('submit')
+    await startExam(wrapper)
     for (const input of wrapper.findAll('input[type="text"]')) {
       await input.setValue('apple')
     }

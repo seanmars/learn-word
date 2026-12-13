@@ -1,9 +1,35 @@
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
-    <div class="flex items-center justify-between gap-2">
-      <h2 class="text-lg font-semibold">考試模式</h2>
-      <RouterLink :to="{ name: 'words' }" class="btn-text">回到單字</RouterLink>
-    </div>
+    <!-- 標題, 說明和「回到單字」顯示在 App 的 header 裡. -->
+    <Teleport defer to="#exam-header">
+      <h1 class="shrink-0 text-xl leading-tight font-semibold tracking-tight text-paper">
+        考試模式
+      </h1>
+      <!-- 小螢幕: 說明在第二列. 大螢幕: 和標題同一列, 太長時截斷. -->
+      <p
+        class="order-last w-full text-sm text-mat-text sm:order-none sm:w-auto sm:flex-1 sm:truncate"
+      >
+        {{ description }}
+      </p>
+      <RouterLink
+        :to="{ name: 'words' }"
+        class="ml-auto flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-mat-text transition-colors hover:bg-white/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        回到單字
+      </RouterLink>
+    </Teleport>
 
     <!-- 步驟 1: 選擇 group -->
     <form v-if="!started" class="flex flex-col gap-3" @submit.prevent="startExam">
@@ -12,8 +38,6 @@
       </p>
 
       <template v-else>
-        <p class="text-sm text-mute">選擇要考的 group. 考試會把這些 group 的單字都考一次.</p>
-
         <ul class="panel divide-y divide-line">
           <li v-for="group in store.groups" :key="group.id" class="px-2 py-1.5">
             <label
@@ -47,9 +71,6 @@
 
     <!-- 步驟 2: 考試 -->
     <template v-else>
-      <p class="text-sm text-mute">
-        共 {{ questions.length }} 題. 點擊發音按鈕聽題目, 填寫單字後按「對答案」.
-      </p>
       <p v-if="!isSpeechSupported" class="text-sm text-mute">
         這個瀏覽器不支援語音合成, 只能使用 Yahoo 發音.
       </p>
@@ -173,10 +194,8 @@ const revealDialog = useTemplateRef('revealDialog')
 
 /* ---------- 選擇 group ---------- */
 
-// 預設勾選單字頁已經勾選的 group. 沒有單字的 group 不能選.
-const pickedIds = ref(
-  store.groups.filter((group) => group.selected && countWords(group) > 0).map((group) => group.id),
-)
+// 一開始全部不選. 沒有單字的 group 不能選.
+const pickedIds = ref<string[]>([])
 
 /* ---------- 考試 ---------- */
 
@@ -184,6 +203,13 @@ const started = ref(false)
 const revealed = ref(false)
 // 題目是開始考試時的複本. 考試中途雲端同步改了單字, 題目也不會變.
 const questions = ref<ExamQuestion[]>([])
+
+/** 顯示在 header 的說明. */
+const description = computed(() =>
+  started.value
+    ? `共 ${questions.value.length} 題. 點擊發音按鈕聽題目, 填寫單字後按「對答案」.`
+    : '選擇要考的 group. 考試會把這些 group 的單字都考一次.',
+)
 
 const correctCount = computed(
   () => questions.value.filter((question) => question.result === 'correct').length,

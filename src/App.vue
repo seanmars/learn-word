@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import { useSyncStore } from '@/stores/sync'
 import SettingsModal from '@/components/SettingsModalComponent.vue'
 
 const sync = useSyncStore()
+const route = useRoute()
+// 考試頁面有自己的 header 內容, 而且不顯示設定按鈕.
+const isExam = computed(() => route.name === 'exam')
 const settings = useTemplateRef('settings')
 
 // 同步需要使用者處理時, 在齒輪按鈕上顯示提示點.
@@ -31,16 +34,27 @@ onBeforeUnmount(() => headerObserver?.disconnect())
 
 <template>
   <div class="flex min-h-screen flex-col">
-    <header ref="header" class="mat sticky top-0 z-10 bg-mat px-5 py-6 md:px-10 md:py-8">
-      <div class="mx-auto flex max-w-6xl items-start justify-between gap-4">
-        <div>
-          <h1 class="text-[1.75rem] leading-tight font-semibold tracking-tight text-paper">
+    <header ref="header" class="mat sticky top-0 z-10 bg-mat px-5 py-2.5 md:px-10">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">
+        <!-- 考試頁面: ExamView 用 Teleport 把標題, 說明和「回到單字」放到這裡. -->
+        <div
+          v-if="isExam"
+          id="exam-header"
+          class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1"
+        ></div>
+
+        <!-- 標題和說明在同一列. 寬度不夠時說明會被截斷, 小螢幕不顯示說明. -->
+        <div v-else class="flex min-w-0 items-baseline gap-3">
+          <h1 class="shrink-0 text-xl leading-tight font-semibold tracking-tight text-paper">
             英文單字練習
           </h1>
-          <p class="mt-1.5 text-mat-text">分組整理英文單字, 自動翻譯成中文, 點一下就能聽發音.</p>
+          <p class="hidden truncate text-sm text-mat-text sm:block">
+            分組整理英文單字, 自動翻譯成中文, 點一下就能聽發音.
+          </p>
         </div>
 
         <button
+          v-if="!isExam"
           type="button"
           class="relative shrink-0 cursor-pointer rounded-md p-2 text-mat-text transition-colors hover:bg-white/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper"
           :aria-label="needsAttention ? '設定 (同步需要處理)' : '設定'"

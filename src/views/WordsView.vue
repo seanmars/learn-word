@@ -41,6 +41,29 @@
       </form>
       <p v-if="groupError" role="alert" class="text-sm text-err">{{ groupError }}</p>
 
+      <!-- 全選和全取消: 搜尋中只作用在清單裡顯示的 group. -->
+      <div v-if="searchResults.length > 0" class="flex items-center gap-1">
+        <span class="mr-auto text-sm text-mute">
+          已選 {{ shownSelectedCount }} / {{ searchResults.length }}
+        </span>
+        <button
+          type="button"
+          class="btn-text"
+          :disabled="shownSelectedCount === searchResults.length"
+          @click="setShownSelected(true)"
+        >
+          全選
+        </button>
+        <button
+          type="button"
+          class="btn-text"
+          :disabled="shownSelectedCount === 0"
+          @click="setShownSelected(false)"
+        >
+          全取消
+        </button>
+      </div>
+
       <p v-if="store.groups.length === 0" class="text-sm text-mute">還沒有 group. 先新增一個.</p>
 
       <p v-else-if="searchResults.length === 0" class="text-sm text-mute">
@@ -331,6 +354,18 @@ const searchResults = computed(() =>
 )
 
 const selectedGroups = computed(() => store.groups.filter((group) => group.selected))
+
+/** 右邊清單裡顯示的 group 中, 已勾選的數量. */
+const shownSelectedCount = computed(
+  () => searchResults.value.filter(({ group }) => group.selected).length,
+)
+
+const setShownSelected = (selected: boolean) => {
+  store.setSelected(
+    searchResults.value.map(({ group }) => group.id),
+    selected,
+  )
+}
 // 左邊的順序跟著右邊的 group 清單, 而且只顯示符合搜尋的 group.
 const visibleGroups = computed(() =>
   searchResults.value.map(({ group }) => group).filter((group) => group.selected),

@@ -8,8 +8,9 @@ import router from '../router'
 import { useWordsStore } from '../stores/words'
 
 describe('App', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     localStorage.clear()
+    await router.push('/')
   })
 
   it('renders the words view', async () => {
@@ -64,6 +65,53 @@ describe('App', () => {
     await search.setValue('zzz')
     expect(wrapper.text()).toContain('找不到符合的 group 或單字.')
     expect(articles()).toHaveLength(0)
+  })
+
+  it('shows the exam header without the settings button', async () => {
+    // Teleport 用 document 尋找目標, 所以要掛到 document 上.
+    const wrapper = mount(App, {
+      attachTo: document.body,
+      global: { plugins: [createPinia(), router] },
+    })
+    await router.isReady()
+    expect(wrapper.find('button[aria-label="設定"]').exists()).toBe(true)
+
+    await router.push('/exam')
+    await flushPromises()
+    const header = wrapper.find('header')
+
+    expect(header.find('h1').text()).toBe('考試模式')
+    expect(header.text()).toContain('選擇要考的 group.')
+    expect(header.find('a').text()).toBe('回到單字')
+    expect(wrapper.find('button[aria-label="設定"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('selects and deselects all groups in the list', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useWordsStore()
+    store.addGroup('Fruit')
+    store.addGroup('Animal')
+
+    const wrapper = mount(App, { global: { plugins: [pinia, router] } })
+    await router.isReady()
+    const findButton = (text: string) =>
+      wrapper.findAll('button').find((button) => button.text() === text)!
+    const selected = () => store.groups.map((group) => group.selected)
+
+    expect(wrapper.text()).toContain('已選 2 / 2')
+    expect(findButton('全選').attributes('disabled')).toBeDefined()
+
+    await findButton('全取消').trigger('click')
+    expect(selected()).toEqual([false, false])
+    expect(wrapper.findAll('article')).toHaveLength(0)
+
+    // 搜尋中只勾選清單裡顯示的 group.
+    await wrapper.find('input[type="search"]').setValue('fruit')
+    await findButton('全選').trigger('click')
+    expect(selected()).toEqual([true, false])
+    expect(wrapper.text()).toContain('已選 1 / 1')
   })
 
   it('shows rename and delete after the menu button is clicked', async () => {

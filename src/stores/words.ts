@@ -91,6 +91,16 @@ export const useWordsStore = defineStore('words', () => {
     }
   }
 
+  /** 一次勾選或取消勾選多個 group. */
+  const setSelected = (groupIds: string[], selected: boolean) => {
+    const ids = new Set(groupIds)
+    for (const group of groups.value) {
+      if (ids.has(group.id)) {
+        group.selected = selected
+      }
+    }
+  }
+
   const toggleGroup = (groupId: string) => {
     const group = findGroup(groupId)
     if (group) {
@@ -187,6 +197,7 @@ export const useWordsStore = defineStore('words', () => {
     addGroup,
     renameGroup,
     toggleSelected,
+    setSelected,
     toggleGroup,
     setSelectedExpanded,
     removeGroup,
