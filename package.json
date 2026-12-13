@@ -9,6 +9,7 @@
     "dev:admin": "pnpm -C workers/admin dev",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
+    "db:migrate:local": "pnpm -C workers/api exec cf d1 migrations apply 0bee0d3f-8026-4090-97ba-e1d8155bbdea --local --persist-to ../.state --dir ../migrations",
     "deploy:api": "pnpm -C workers/api run deploy",
     "deploy:admin": "pnpm -C workers/admin run deploy",
     "test:unit": "vitest",
